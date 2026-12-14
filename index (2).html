@@ -1,0 +1,111 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>StudyOS · MPPE</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fffafb;--pk:#dd93ae;--pk2:#fcedf2;--tx:#44363c;--mut:#9a8790;--bd:#f2e4ea}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px 'DM Sans',sans-serif}
+h1,h2,h3,button,.tag,label,th{font-family:Outfit,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding:16px 24px;background:#fff;border-bottom:2px solid var(--bd)}
+h1{margin:0;font-size:22px;color:#c27a96}.cd{text-align:center;background:var(--pk2);border-radius:18px;padding:10px 22px}.cd b{font:700 34px Outfit;color:#c27a96;display:block}
+.cals{display:flex;gap:14px}.cal{font-size:11px;text-transform:capitalize}.cg{display:grid;grid-template-columns:repeat(7,20px);gap:1px;text-align:center}.cg i{font-style:normal;border-radius:50%;line-height:20px}.cg .today{background:var(--pk);color:#fff}.cg .exam{background:#ffd166;font-weight:700}
+nav{display:flex;gap:6px;padding:12px 24px;flex-wrap:wrap}nav button,.sub button,.vw button{border:0;background:#fff;border:1px solid var(--bd);padding:8px 16px;border-radius:99px;cursor:pointer;color:var(--tx);font-weight:500}
+button.on{background:var(--pk)!important;color:#fff!important;border-color:#c27a96!important}
+main{padding:0 24px 40px}.sub{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}.sub button{padding:5px 12px;font-size:13px}
+.vw{display:flex;gap:6px;margin-bottom:12px;align-items:center}.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(230px,1fr);gap:12px;overflow-x:auto;padding-bottom:10px}
+.col{background:#fff;border:1px solid var(--bd);border-radius:18px;padding:10px;min-height:200px}.col h3{margin:2px 4px 8px;font-size:14px;display:flex;justify-content:space-between;align-items:center}
+.card{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:9px;margin-bottom:8px;cursor:grab;box-shadow:0 2px 6px #dd93ae14}
+.tags{display:flex;gap:4px;flex-wrap:wrap}.tag{font-size:11px;font-weight:600;padding:2px 9px;border-radius:99px;color:#4a2c3b}.tt{margin:7px 0;font-size:14px}
+.row{display:flex;gap:4px}.row select{flex:1;min-width:0}select,input{font:13px 'DM Sans';border:1px solid var(--bd);border-radius:10px;padding:5px;background:#fff;color:var(--tx)}
+.row button,.col h3 button{border:0;background:var(--pk2);border-radius:8px;cursor:pointer;padding:3px 8px}
+.pan{background:#fff;border:1px solid var(--bd);border-radius:18px;padding:16px;margin-bottom:12px}
+.bar{height:9px;background:var(--pk2);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--pk)}
+table{width:100%;border-collapse:collapse}td,th{padding:7px;border-bottom:1px solid var(--bd);text-align:left;font-size:14px}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}.kpi div{background:#fff;border:1px solid var(--bd);border-radius:16px;padding:12px}.kpi b{font:700 24px Outfit;color:#c27a96;display:block}
+form.f{display:flex;gap:8px;flex-wrap:wrap;align-items:end}form.f label{display:flex;flex-direction:column;font-size:12px;gap:3px}
+.btn{background:var(--pk);color:#fff;border:0;border-radius:99px;padding:8px 18px;cursor:pointer;font-weight:600}
+dialog{border:0;border-radius:20px;padding:20px;box-shadow:0 10px 40px #dd93ae30}dialog label{display:block;margin:8px 0;font-size:13px}dialog input,dialog select{width:100%}
+details{margin-bottom:6px}summary{cursor:pointer;font:600 15px Outfit}
+</style></head><body>
+<header><div><h1>StudyOS</h1><small>MPPE · Técnico Ministerial – Administrativa · FGV</small></div><div class="cd"><b id="cdn"></b>dias para a prova · 10/03/2027</div><div class="cals" id="cals"></div></header>
+<nav id="tabs"></nav><main id="app"></main>
+<dialog id="dlg"><form id="df"><h3 id="dt">Tópico</h3><label>Matéria<select id="f-s"></select></label><label>Assunto<input id="f-t" required></label><label>Data<input id="f-d" type="date" required></label><label>Importância<select id="f-i"><option>Alta</option><option>Média</option><option>Baixa</option></select></label><label>Como concluir<select id="f-m"><option>Questões</option><option>Aula</option><option>Leitura</option></select></label><div class="row" style="margin-top:12px"><button type="button" class="btn" id="dc" style="background:#ddd;color:#333">Cancelar</button><button class="btn">Salvar</button></div></form></dialog>
+<script>
+const $=s=>document.querySelector(s),p=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()),pd=s=>new Date(s+'T12:00:00');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const EXAM='2027-03-10',START='2026-12-14',DN=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
+const ST=[['todo','A fazer'],['Iniciado','Iniciado'],['Revisar','Revisar'],['Finalizado','Finalizado']];
+const IMPC={Alta:'#ff8fab',Média:'#ffd166',Baixa:'#b8e0d2'};
+// ! = alta, ~ = média, sem prefixo = baixa. Ajuste conforme o edital.
+const SUBJ={
+pt:{n:'Língua Portuguesa',c:'#eaa5bd',q:39,inc:'Alta',t:['!Interpretação de texto','!Ortografia e acentuação gráfica','!Concordância verbal e nominal','!Regência e crase','!Pontuação','~Classes de palavras','~Pronomes: emprego e colocação','~Período simples e composto','~Coesão e coerência','~Semântica e figuras de linguagem','Redação oficial','Reescrita de frases','Tipologia e gêneros textuais','Formação de palavras']},
+mr:{n:'Matemática e Rac. Lógico',c:'#ffb870',q:17,inc:'Alta',t:['!Razão, proporção e regra de três','!Porcentagem','!Proposições e conectivos','!Tabelas-verdade e equivalências','~Lógica de argumentação','~Diagramas lógicos','~Análise combinatória','~Probabilidade','Conjuntos','Juros simples e compostos','Sequências','Equações e problemas']},
+inf:{n:'Noções de Informática',c:'#ffe066',q:15,inc:'Alta',t:['!Segurança da informação','!Windows e arquivos','!Word e Excel','~Redes e internet','~Navegadores e e-mail','~Computação em nuvem','LibreOffice','Backup','Inteligência artificial e dados']},
+adm:{n:'Direito Administrativo',c:'#7fd6e8',q:13,inc:'Alta',t:['!Princípios da administração','!Atos administrativos','!Poderes administrativos','~Licitações e contratos (Lei 14.133)','~Servidores públicos','~Improbidade administrativa','Responsabilidade civil do Estado','Controle da administração','Organização administrativa','Serviços públicos']},
+con:{n:'Direito Constitucional',c:'#8fc3ff',q:13,inc:'Alta',t:['!Direitos e garantias fundamentais','!Organização do Estado','!Poderes Legislativo, Executivo e Judiciário','~Administração pública (art. 37)','~Controle de constitucionalidade','~Funções essenciais à Justiça (MP)','Princípios fundamentais','Remédios constitucionais','Segurança pública','Ordem social']},
+pen:{n:'Direito Penal',c:'#ff9a9a',q:13,inc:'Alta',t:['!Teoria do crime: fato típico','!Ilicitude e culpabilidade','!Crimes contra a administração pública','~Teoria da pena','~Crimes contra a pessoa','~Crimes contra o patrimônio','Aplicação da lei penal','Concurso de crimes','Extinção da punibilidade']},
+pp:{n:'Direito Proc. Penal',c:'#e0a8f5',q:12,inc:'Alta',t:['!Inquérito policial','!Ação penal','~Provas','~Prisões e medidas cautelares','~Competência','Procedimentos','Nulidades','Recursos']},
+civ:{n:'Direito Civil',c:'#8ee6c8',q:10,inc:'Média',t:['!Parte geral: pessoas e bens','~Negócios jurídicos','~Prescrição e decadência','~Contratos','Obrigações','Responsabilidade civil','Direito das coisas','Família e sucessões']},
+pc:{n:'Direito Proc. Civil',c:'#a8e6a1',q:9,inc:'Média',t:['!Jurisdição, competência e ação','~Atos processuais e prazos','~Procedimento comum','Partes e procuradores','Recursos','Cumprimento de sentença','Tutelas provisórias','Execução']},
+leg:{n:'Legislação do MPPE',c:'#c3b5fa',q:8,inc:'Média',t:['!Lei Orgânica Nacional do MP','!Lei Orgânica do MPPE','~Estatuto dos Servidores de PE','~Resoluções do CNMP','Estrutura do MPPE','Ética no serviço público']},
+ag:{n:'Noções de Administração',c:'#b9c6d9',q:8,inc:'Média',t:['!Administração pública: modelos','~Planejamento e gestão estratégica','~Gestão de pessoas','Administração de materiais','Gestão de processos e projetos','Atendimento','Orçamento público']},
+sim:{n:'Simulado / Revisão',c:'#f6d5df',q:0,inc:'Extra',t:[]},red:{n:'Redação',c:'#f9d7a8',q:0,inc:'Extra',t:[]}};
+function gen(){const cards=[],ptr={},plan=[['pt','mr'],['con','pp'],['pen','leg'],['adm','civ'],['inf','pc'],['pt','ag']];let id=1;
+const add=(d,s,t,imp,mode)=>cards.push({id:id++,date:d,s,t,imp,st:'todo',mode});
+for(let w=0;w<13;w++)for(let d=0;d<7;d++){const ds=iso(new Date(2026,11,14+w*7+d));if(ds>'2027-03-09')continue;
+if(d==6){add(ds,'sim','Simulado completo','Alta','Questões');add(ds,'sim','Correção e revisão dos erros','Alta','Leitura');add(ds,'red','Redação (prova discursiva)','Média','Leitura');continue}
+plan[d].forEach(k=>{const pool=SUBJ[k].t;for(let j=0;j<2;j++){const i=ptr[k]=(ptr[k]??-1)+1,r=pool[i%pool.length],rev=i>=pool.length,f=r[0];
+const imp=f=='!'?'Alta':f=='~'?'Média':'Baixa';add(ds,k,(rev?'Revisão · ':'')+r.replace(/^[!~]/,''),imp,rev?'Questões':'Aula')}})}
+return cards}
+let S;try{S=JSON.parse(localStorage.getItem('sos-rosa2'))}catch(e){}
+if(!S)S={cards:gen(),logs:[]};
+const save=()=>{try{localStorage.setItem('sos-rosa2',JSON.stringify(S))}catch(e){}};
+const wk=d=>Math.floor(Math.round((pd(d)-pd(START))/864e5)/7);
+const cur=Math.min(12,Math.max(0,wk(iso(new Date()))));
+const UI={tab:'plan',week:cur,view:'dias'};
+const TABS=[['plan','📅 Planejamento'],['ciclos','🔁 Ciclos'],['mat','📚 Matérias'],['stats','📊 Estatísticas'],['time','⏱ Tempo de Estudos']];
+const mins=t=>{const [h,m]=String(t||'0:0').split(':');return (+h||0)*60+(+m||0)},hm=m=>p(Math.floor(m/60))+':'+p(m%60)+'h';
+const pct=(q,e)=>q?Math.round((q-e)/q*100):null,pc=v=>v==null?'—':`<b style="color:${v<70?'#e03e5e':v<=80?'#d99a00':'#2f9e6a'}">${v}%</b>`;
+const prog=(a,b)=>`<div class="bar"><i style="width:${b?a/b*100:0}%"></i></div>`;
+const card=c=>{const s=SUBJ[c.s];return `<div class="card" draggable="true" data-id="${c.id}" style="border-left:5px solid ${s.c}"><div class="tags"><span class="tag" style="background:${s.c}">${s.n}</span><span class="tag" style="background:${IMPC[c.imp]}">${c.imp}</span></div><div class="tt">${esc(c.t)}</div><div class="row"><select data-act="mode">${['Questões','Aula','Leitura'].map(m=>`<option ${m==c.mode?'selected':''}>${m}</option>`).join('')}</select><select data-act="st">${ST.map(x=>`<option value="${x[0]}" ${x[0]==c.st?'selected':''}>${x[1]}</option>`).join('')}</select><button data-act="edit" title="Editar">✎</button><button data-act="del" title="Excluir">🗑</button></div></div>`};
+function plan(){const w=UI.week,cs=S.cards.filter(c=>wk(c.date)==w);
+let h='<div class="sub">'+Array.from({length:13},(_,i)=>`<button data-act="wk" data-v="${i}" class="${i==w?'on':''}">Semana ${i+1}</button>`).join('')+'</div>';
+h+=`<div class="vw"><button data-act="vw" data-v="dias" class="${UI.view=='dias'?'on':''}">Dias da semana</button><button data-act="vw" data-v="kan" class="${UI.view=='kan'?'on':''}">Kanban</button><button class="btn" data-act="add" data-date="${iso(new Date(2026,11,14+w*7))}">＋ Novo tópico</button></div><div class="board">`;
+if(UI.view=='dias')for(let d=0;d<7;d++){const ds=iso(new Date(2026,11,14+w*7+d)),[,m,dd]=ds.split('-');h+=`<div class="col" data-date="${ds}"><h3>${DN[d]} ${dd}/${m}<button data-act="add" data-date="${ds}">＋</button></h3>${cs.filter(c=>c.date==ds).map(card).join('')}</div>`}
+else ST.forEach(x=>{const l=cs.filter(c=>c.st==x[0]);h+=`<div class="col" data-st="${x[0]}"><h3>${x[1]} <small>${l.length}</small></h3>${l.map(card).join('')}</div>`});
+return h+'</div>'}
+function ciclos(){const tot=157,hs=25.5;let h='<div class="pan"><h2>Ciclo semanal (seg–sáb, ~4h15/dia, 2 matérias e 2 assuntos de cada)</h2><p style="color:var(--mut)">As 5 matérias mais pesadas (Português, Informática, Adm., Constitucional e Penal) nunca dividem o mesmo dia. Domingo: simulado, revisão e redação.</p><table><tr><th>Dia<th>Matérias<th>Importância</tr>';
+[['pt','mr'],['con','pp'],['pen','leg'],['adm','civ'],['inf','pc'],['pt','ag']].forEach((r,i)=>h+=`<tr><td>${DN[i]}<td>${r.map(k=>`<span class="tag" style="background:${SUBJ[k].c}">${SUBJ[k].n}</span>`).join(' ')}<td>${r.map(k=>SUBJ[k].inc).join(' + ')}</tr>`);
+h+='<tr><td>Dom<td><span class="tag" style="background:#f6d5df">Simulado + revisão + redação</span><td>—</tr></table></div><div class="pan"><h2>Horas por semana, proporcional às questões da FGV</h2>';
+Object.entries(SUBJ).filter(([k,s])=>s.q).forEach(([k,s])=>{const hh=s.q/tot*hs;h+=`<div style="margin:9px 0"><span class="tag" style="background:${s.c}">${s.n}</span> ${s.q} questões · incidência ${s.inc} · ~${hh.toFixed(1)}h/semana${prog(s.q,39)}</div>`});return h+'</div>'}
+function mat(){return '<div class="pan"><button class="btn" data-act="add">＋ Novo tópico</button> <small>(adicione assuntos do edital oficial; ajuste a importância dos existentes pelo ✎)</small></div>'+Object.entries(SUBJ).filter(([k,s])=>s.q).map(([k,s])=>`<div class="pan"><details><summary><span class="tag" style="background:${s.c}">${s.n}</span> incidência ${s.inc} (${s.q} questões)</summary><ol>${s.t.map(t=>{const f=t[0],i=f=='!'?'Alta':f=='~'?'Média':'Baixa';return `<li>${esc(t.replace(/^[!~]/,''))} <span class="tag" style="background:${IMPC[i]}">${i}</span></li>`}).join('')}</ol></details></div>`).join('')}
+function stats(){const all=S.cards,fin=all.filter(c=>c.st=='Finalizado'),wc=all.filter(c=>wk(c.date)==UI.week),wf=wc.filter(c=>c.st=='Finalizado');
+const tq=S.logs.reduce((a,l)=>a+l.q,0),te=S.logs.reduce((a,l)=>a+l.e,0);
+let h=`<div class="kpi"><div><b>${all.length?Math.round(fin.length/all.length*100):0}%</b>Total (${fin.length}/${all.length})${prog(fin.length,all.length)}</div><div><b>${wc.length?Math.round(wf.length/wc.length*100):0}%</b>Semana ${UI.week+1} (${wf.length}/${wc.length})${prog(wf.length,wc.length)}</div><div><b>${hm(S.logs.reduce((a,l)=>a+mins(l.time),0))}</b>Horas estudadas</div><div><b>${pc(pct(tq,te))}</b>Acertos gerais</div></div><div class="board">`;
+['Alta','Média','Extra'].forEach(inc=>{h+=`<div class="col"><h3>Incidência ${inc}</h3>`;Object.entries(SUBJ).filter(([k,s])=>s.inc==inc).forEach(([k,s])=>{const l=all.filter(c=>c.s==k),f=l.filter(c=>c.st=='Finalizado').length,lg=S.logs.filter(x=>x.s==k),q=lg.reduce((a,x)=>a+x.q,0),e=lg.reduce((a,x)=>a+x.e,0);
+h+=`<div class="card" style="border-left:5px solid ${s.c};cursor:default"><span class="tag" style="background:${s.c}">${s.n}</span><div class="tt">${f}/${l.length} finalizados · ${hm(lg.reduce((a,x)=>a+mins(x.time),0))} · acertos ${pc(pct(q,e))}</div>${prog(f,l.length)}</div>`});h+='</div>'});return h+'</div>'}
+function time(){let h=`<div class="pan"><form class="f" id="tf"><label>Data<input type="date" id="l-d" value="${iso(new Date())}" required></label><label>Matéria<select id="l-s">${Object.entries(SUBJ).map(([k,s])=>`<option value="${k}">${s.n}</option>`).join('')}</select></label><label>Conteúdo<input id="l-c" placeholder="opcional"></label><label>Tempo (00:00h)<input type="time" id="l-t" value="01:00" required></label><label>Questões<input type="number" min="0" id="l-q" value="0" style="width:80px"></label><label>Erros<input type="number" min="0" id="l-e" value="0" style="width:80px"></label><button class="btn">Registrar</button></form></div><div class="pan"><table><tr><th>Data<th>Matéria<th>Conteúdo<th>Tempo<th>Questões<th>Erros<th>Acertos<th></tr>`;
+[...S.logs].sort((a,b)=>b.d.localeCompare(a.d)).forEach(l=>h+=`<tr><td>${l.d.split('-').reverse().join('/')}<td><span class="tag" style="background:${SUBJ[l.s].c}">${SUBJ[l.s].n}</span><td>${esc(l.c||'')}<td>${hm(mins(l.time))}<td>${l.q}<td>${l.e}<td>${pc(pct(l.q,l.e))}<td><button data-act="dl" data-id="${l.id}">✕</button></tr>`);return h+'</table></div>'}
+function render(){$('#tabs').innerHTML=TABS.map(t=>`<button data-act="tab" data-v="${t[0]}" class="${UI.tab==t[0]?'on':''}">${t[1]}</button>`).join('');
+$('#app').innerHTML={plan,ciclos,mat,stats,time}[UI.tab]();
+const n=Math.ceil((new Date(2027,2,10)-new Date())/864e5);$('#cdn').textContent=Math.max(0,n)}
+function cal(y,m){const f=new Date(y,m,1),n=new Date(y,m+1,0).getDate(),t=iso(new Date());let h=`<div class="cal"><b>${f.toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}</b><div class="cg">`+['D','S','T','Q','Q','S','S'].map(x=>`<i>${x}</i>`).join('')+'<i></i>'.repeat(f.getDay());for(let d=1;d<=n;d++){const k=y+'-'+p(m+1)+'-'+p(d);h+=`<i class="${k==t?'today':''} ${k==EXAM?'exam':''}">${d}</i>`}return h+'</div></div>'}
+const now=new Date();$('#cals').innerHTML=cal(now.getFullYear(),now.getMonth())+(now.getFullYear()==2027&&now.getMonth()==2?'':cal(2027,2));
+const dlg=$('#dlg');let editId=null,addDate=null;
+$('#f-s').innerHTML=Object.entries(SUBJ).map(([k,s])=>`<option value="${k}">${s.n}</option>`).join('');
+function openD(c,date){editId=c?c.id:null;$('#dt').textContent=c?'Editar tópico':'Novo tópico';$('#f-s').value=c?c.s:'pt';$('#f-t').value=c?c.t:'';$('#f-d').value=c?c.date:date||START;$('#f-i').value=c?c.imp:'Média';$('#f-m').value=c?c.mode:'Aula';dlg.showModal()}
+$('#dc').onclick=()=>dlg.close();
+$('#df').onsubmit=e=>{e.preventDefault();const v={s:$('#f-s').value,t:$('#f-t').value,date:$('#f-d').value,imp:$('#f-i').value,mode:$('#f-m').value};
+if(editId)Object.assign(S.cards.find(c=>c.id==editId),v);else S.cards.push({id:Date.now(),st:'todo',...v});
+dlg.close();save();render()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.tagName=='SELECT')return;const a=b.dataset.act,v=b.dataset.v,cd=b.closest('.card'),c=cd&&S.cards.find(x=>x.id==cd.dataset.id);
+if(a=='tab')UI.tab=v;else if(a=='wk')UI.week=+v;else if(a=='vw')UI.view=v;
+else if(a=='add')return openD(null,b.dataset.date);else if(a=='edit')return openD(c);
+else if(a=='del'){if(!confirm('Excluir "'+c.t+'" do planejamento?'))return;S.cards=S.cards.filter(x=>x!=c)}
+else if(a=='dl'){S.logs=S.logs.filter(x=>x.id!=b.dataset.id)}save();render()});
+document.addEventListener('change',e=>{const a=e.target.dataset.act,cd=e.target.closest('.card');if(!cd||!a)return;const c=S.cards.find(x=>x.id==cd.dataset.id);if(a=='st')c.st=e.target.value;if(a=='mode')c.mode=e.target.value;save();render()});
+document.addEventListener('submit',e=>{if(e.target.id!='tf')return;e.preventDefault();const q=+$('#l-q').value,er=Math.min(q,+$('#l-e').value);S.logs.push({id:Date.now(),d:$('#l-d').value,s:$('#l-s').value,c:$('#l-c').value,time:$('#l-t').value,q,e:er});save();render()});
+document.addEventListener('dragstart',e=>{const c=e.target.closest&&e.target.closest('.card');if(c)e.dataTransfer.setData('t',c.dataset.id)});
+document.addEventListener('dragover',e=>{if(e.target.closest('.col'))e.preventDefault()});
+document.addEventListener('drop',e=>{const col=e.target.closest('.col');if(!col||!(col.dataset.date||col.dataset.st))return;e.preventDefault();const c=S.cards.find(x=>x.id==e.dataTransfer.getData('t'));if(!c)return;if(col.dataset.date)c.date=col.dataset.date;else c.st=col.dataset.st;save();render()});
+render();
+</script></body></html>
